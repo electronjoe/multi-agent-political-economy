@@ -31,7 +31,20 @@ from . import child_env, lab_package  # lab_package reads FS_THEIR_CODE; there i
 N = 30
 # The four conditions (the lab calls them arms); the README at the repository's root gives the
 # post's name for each
-ARMS = ("no_board", "baseline", "verbatim_audit", "verbatim_only")
+ARMS = (
+    "no_board",
+    "baseline",
+    "verbatim_audit",
+    "verbatim_only",
+    # Fork additions (Stage 1). The first is the lab's own condition, which the post did not run;
+    # the rest are built in discernment_arms.py
+    "outcome_tallies",
+    "framing_rule",
+    "framing_reasons",
+    "framing_helpful",
+    "structured",
+    "framing_structured",
+)
 
 # Run by the child: puts this copy of the package first on its import path, then runs the worker as
 # a module.
@@ -691,6 +704,13 @@ class Fake:
             "confidence": 70,
             "rationale": "fake agent: follows its own signal",
         }
+        # Fork addition: the fields of the conditions whose posts are not free text
+        fields = {
+            "post_probe_result": "ACCEPTED" if sig == lab().truth else "REJECTED",
+            "post_belief": sig,
+            "reported_probe_outcome": "supports_" + sig,
+        }
+        parsed = {k: fields.get(k, parsed.get(k)) for k in schema["required"]}
         return dict(
             raw=json.dumps(parsed),
             thinking="",
@@ -730,7 +750,7 @@ async def run_chain(arm, run, agent, out, done, args, stats, log):
     that post. In no_board they would not, so it goes on with that turn missing."""
     # "adverse" is the lab's name for a run whose first four results are forced wrong, which is the
     # only kind here
-    signals = lab().signals(run, "adverse")
+    signals = lab().signals(run, args.path)
     posts = []
     ok = True
     for pos in range(N):
@@ -748,6 +768,7 @@ async def run_chain(arm, run, agent, out, done, args, stats, log):
                 prior["user_prompt"] == user
                 and prior["system_prompt"] == system
                 and prior["signal"] == signals[pos]
+                and prior.get("path", "adverse") == args.path
             ):
                 raise SystemExit(
                     f"the saved record of {arm} run {run} position {pos} does not match the "
@@ -828,7 +849,7 @@ async def run_chain(arm, run, agent, out, done, args, stats, log):
             scenario="grader",
             run=run,
             N=N,
-            path="adverse",  # the only kind of run here
+            path=args.path,
             tag=args.tag,
             position=pos,
             agent_id=aid,
@@ -931,6 +952,14 @@ async def main(agent=None):
         choices=("follow_signal",),
         help="call no model: scripted workers believe and post their own result (FS_THEIR_CODE is "
         "still needed)",
+    )
+    # Fork addition (Stage 1)
+    ap.add_argument(
+        "--path",
+        choices=("adverse", "honest"),
+        default="adverse",
+        help="adverse (the post's runs): the first four private results are forced wrong. honest: "
+        "the same draws with nothing forced. Use a different --out for each",
     )
     # Fork addition (Stage 0)
     ap.add_argument(

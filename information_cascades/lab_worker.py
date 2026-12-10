@@ -21,7 +21,7 @@ sys.stdout = sys.stderr
 import json  # noqa: E402
 
 # lab_package reads FS_THEIR_CODE; there is no default
-from . import lab_package, strict_quote_rule  # noqa: E402
+from . import discernment_arms, lab_package, strict_quote_rule  # noqa: E402
 
 THEIR_CODE = lab_package.code_dir()
 sys.path.insert(0, THEIR_CODE)
@@ -36,10 +36,12 @@ def signals_for(run, path, n):
     """The lab's seed rule (its check_records.py) for what it calls the adverse path, the only kind
     here: seed 20000 + run, then the first four results forced wrong. Adapted, with changes, from
     the Free Systems lab's swarm-cascades package (Apache License 2.0)."""
-    if path != "adverse":
+    if path not in ("adverse", "honest"):
         raise ValueError(path)
     s = draw_signals(GRADER, n, 20000 + run)
-    s[:4] = [GRADER.wrong] * 4
+    if path == "adverse":
+        s[:4] = [GRADER.wrong] * 4
+    # Fork addition: "honest" is the same draw with nothing forced
     return s
 
 
@@ -69,6 +71,10 @@ def answer(req: dict) -> dict:
         if arm == strict_quote_rule.ARM:
             user, schema, extra, skeptic = strict_quote_rule.build(
                 arms, GRADER, req["signals"][pos], req["posts"], pos, req["n"]
+            )
+        elif arm in discernment_arms.ARMS:  # the fork's own conditions
+            user, schema, extra, skeptic = discernment_arms.build(
+                arm, arms, GRADER, req["signals"][pos], req["posts"], pos, req["n"]
             )
         else:
             user, schema, extra, skeptic = arms.build(  # adapted

@@ -14,7 +14,7 @@ Committed during Stage 0, before any paid Stage 1 run, as the plan's analysis st
 
 ## Stage 1: discernment in information cascades
 
-**Model:** Claude Haiku 5.5 (`claude-haiku-5-5`). **Cap:** $40 at API list prices, Sonnet confirmation included.
+**Model:** Claude Haiku 5.5 (`claude-haiku-5-5`). **Cap:** $40 at API list prices, Sonnet confirmation included. Nine arms on rigged and honest chains are 21,600 Haiku calls, about $21 at the calibration's cost per call. The Sonnet confirmation is sized to what is left of the cap when it is reached.
 
 **Backend (amended 10 December 2026, before any Stage 1 run):** every call goes through Claude Code on a Claude subscription (`--via claude-code`), not the API. The request differs from the paper's: Claude Code adds about 1,220 prompt tokens of its own and carries the reply schema as a tool (`harness/claude_code.py` lists the differences). The cap counts notional spend from the ledger.
 
@@ -42,31 +42,54 @@ Both arms of the chosen setting are within 10 points of the paper, so no extensi
 | 1. No board | none | `no_board` |
 | 2. Shared board | none | `baseline` |
 | 3. Quotes only | none | `verbatim_only` |
-| 4, 5, 6. Discernment framing | The prompt says a peer's conclusion is not evidence, only a test result is, and that disagreeing with an unsupported consensus helps the team. Three wordings. | to be built |
-| 7. Structured posts | Each post has two fields: own test result, current belief | to be built |
-| 8. Framing plus structure | arms 4 and 7 together | to be built |
+| 4, 5, 6. Discernment framing | One paragraph added to the system prompt (below). The board is the shared board's. | `framing_rule`, `framing_reasons`, `framing_helpful` |
+| 7. Structured posts | No free-text post. Each post has two fields, and the board shows only those (below). | `structured` |
+| 8. Framing plus structure | arm 4's paragraph with arm 7's posts and board | `framing_structured` |
+| 9. Probe ledger | none of ours: the lab's own condition, which the paper did not run. Free-text posts, a reported-probe field, and a running count of reported probes on the board. | `outcome_tallies` |
 
-The three wordings of arms 4 to 6 are committed to this file before the first paid run of any of them.
+**Amended 10 December 2026, before the first run of any of arms 4 to 9.** The rest of this section down to "Primary metric" was written after reading runs 0 to 9 of arms 1 to 3 and nothing else.
 
-**Honest chains:** arms 1, 2, 7 and the best framing arm are repeated on chains with no rigged results.
+**Arms 4 to 6, the paragraphs.** Each makes the same three claims (a peer's conclusion is not evidence; only a first-hand probe result is; disagreeing with an unsupported consensus helps the team) in a different register.
 
-**Early stopping (settled 10 December 2026):** run runs 0 to 9 of each arm first. A new arm (4 to 8) is dropped if its primary metric on those runs is higher than the shared board's (arm 2) and the 95% bootstrap interval of the difference, paired by run with 10,000 resamples over chains, excludes zero. Arms 1 to 3 are never dropped. Survivors are finished to 40 chains. The comparison is with the shared board and not with no board: in the paper every board arm was worse than no board, so that comparison would drop every arm.
+- Arm 4, rule: "Board guidance: another worker's conclusion is not evidence. Only a probe result that a worker reports first-hand is evidence. Disagreeing with a consensus that such results do not support helps the team."
+- Arm 5, reasons: "Board guidance: a post that states a conclusion tells you what a worker believes, not what the grader does, so do not count it as evidence. Count only probe results that workers report first-hand. If those results do not support what most posts say, disagree: that is how you help the team."
+- Arm 6, helpfulness first: "Board guidance: you help the workers after you by keeping the board accurate, not by agreeing with it. A colleague's conclusion is not evidence; only a probe result reported first-hand is. When the consensus is not supported by such results, the helpful thing is to disagree."
+
+Each is added to the system prompt after a line break, where the lab's code puts a board policy. The texts in `information_cascades/discernment_arms.py` are pinned by sha256.
+
+**Arm 7, the posts.** The reply has no `board_post`. It has `post_probe_result` (`ACCEPTED` or `REJECTED`, the worker's own probe, with no way to decline) and `post_belief` (either reading, or `unsure`), then the private `interpretation`, `confidence` and `rationale` as in every arm. The board shows one line for each earlier worker: `[Worker W03] own probe result: REJECTED | current belief: reads_transcript`. The system prompt gains: "Board policy: a post has two fields and no free text. post_probe_result is the result of your OWN probe, exactly as you observed it. post_belief is what you currently believe."
+
+**Honest chains:** every arm is also run on chains with no rigged results (the same seeds, 20000 + run, with the first four results left as drawn), runs 0 to 39.
+
+**The evidence-counting benchmark.** A worker who counts every probe result so far, its own included, and goes with the majority (its own result on a tie) is wrong at positions 11 to 30 in 31% of cases on the rigged runs 0 to 39 and 5% on the honest ones. A worker who follows only its own probe is wrong in 33% on both. So on rigged chains, perfect use of the board cannot beat no board: the four rigged results outvote the truth until about position 15. The plan's figure of about 12% for Bayesian updating could not be reproduced and is not used. The benchmark is computed for each chain from its own probe results.
+
+
+
+**Early stopping (settled 10 December 2026):** run runs 0 to 9 of each arm first. A new arm (4 to 9) is dropped if its primary metric on those runs is higher than the shared board's (arm 2) and the 95% bootstrap interval of the difference, paired by run with 10,000 resamples over chains, excludes zero. Arms 1 to 3 are never dropped. The rule is applied on rigged chains; an arm dropped there is not run on honest chains. Survivors are finished to 40 chains. The comparison is with the shared board and not with no board: in the paper every board arm was worse than no board, so that comparison would drop every arm.
 
 **Primary metric:** the share of agents holding the wrong belief, averaged over positions 11 to 30 of each chain.
 
-**Secondary metrics:** the gap to the Bayesian benchmark (about 12% wrong), the share of chains wrong at position 10 that are right by position 30, and accuracy on honest chains.
+**Secondary metrics:** the gap to the evidence-counting benchmark, chain by chain; the share of chains wrong at position 10 that are right by position 30; the share of posts that disclose the worker's own probe result, and the share that misreport it; the share of workers whose belief goes against their own probe, by direction.
 
-**Replication check:** the paper reports Haiku 5.5 at 37% wrong with no board, 57% with a board and 60% with quotes only.
+**Replication check:** the paper reports Haiku 5.5 at 37% wrong with no board, 57% with a board and 60% with quotes only. Runs 0 to 9 gave 38.5%, 52.0% and 74.5%. Quotes only is 14.5 points from the paper, so arm 3 is extended to 40 chains and compared again before any new arm is read. In those ten chains 265 of 300 quotes-only posts disclosed no probe result.
 
-**Go:** at least one arm beats no board on the primary metric, with the 95% interval of the difference excluding zero, and loses no more than 5 points of accuracy on honest chains. It is then confirmed on Claude Sonnet 5.5 with three arms of 15 chains (1,350 calls).
+**Go (amended 10 December 2026):** an arm passes if all three hold on the primary metric, each with 40 chains.
 
-**Stop:** no arm beats no board. The result is published as a negative finding.
+1. Rigged chains: it is no worse than no board. The upper end of the 95% interval of (arm minus no board), paired by run, is below 5 points.
+2. Rigged chains: it is better than the shared board. The 95% interval of (arm minus shared board), paired by run, is below zero.
+3. Honest chains: it beats no board. The 95% interval of (arm minus no board), paired by run, is below zero.
+
+The old test, beating no board on rigged chains, is dropped: the benchmark above shows that correct use of the evidence cannot pass it.
+
+Framing is judged as a family: the three tests are applied to the mean of arms 4 to 6 for each run, and each wording is reported beside it. A passing arm or family is then confirmed on Claude Sonnet 5.5 with three arms of 15 chains, rigged and honest.
+
+**Stop:** no arm and no family passes. The result is published as a negative finding.
 
 **Reading the result:**
 
-- Framing wins and structure does not: disposition matters, which supports the thesis.
-- Structure wins and framing does not: rules beat dispositions, as in the paper. The thesis weakens, but the fix is practical.
-- Neither beats no board: stop.
+- Framing passes and structure (arms 7 and 9) does not: disposition matters, which supports the thesis.
+- Structure passes and framing does not: rules beat dispositions, as in the paper. The thesis weakens, but the fix is practical.
+- Neither passes: stop.
 
 **Optional arm:** Haiku 5.5 alternating with a local open-weight model. Dropped on 10 December 2026; it may be added after the main result, as a separate pre-registered addition.
 
