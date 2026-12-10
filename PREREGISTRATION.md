@@ -26,6 +26,15 @@ Committed during Stage 0, before any paid Stage 1 run, as the plan's analysis st
 - Its 20 chains count as runs 0 to 9 of arms 1 and 2. The other setting's chains are reported and not used again.
 - If either arm of the chosen setting is more than 10 points from the paper's figure, arms 1 and 2 are extended to 40 chains in that setting before any new arm runs. Ten chains cannot place a share within 10 points, because a chain is usually all right or all wrong. If the gap is still over 10 points at 40 chains, Stage 1 stops for investigation: the backend is changing behaviour, and its arms cannot be read against the paper's.
 
+**Calibration result (10 December 2026):** thinking on. No failed call in 1,200.
+
+| Setting | No board (paper 37%) | Shared board (paper 57%) | Miss |
+| --- | --- | --- | --- |
+| Thinking on | 38.5% | 52.0% | 6.5 points |
+| Thinking off | 42.5% | 76.5% | 25.0 points |
+
+Both arms of the chosen setting are within 10 points of the paper, so no extension is needed. Every later Stage 1 run uses `--thinking default`.
+
 **Setup:** the paper's. 30 agents answer in turn. Each holds a private test result that is right 70% of the time, and the first four results are rigged wrong (the lab's `adverse` path). Runs 0 to 39 (seeds 20000 + run), 40 chains per arm.
 
 | Arm | Change | Collector arm |
