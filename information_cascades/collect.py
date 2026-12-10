@@ -933,6 +933,13 @@ async def main(agent=None):
     )
     # Fork addition (Stage 0)
     ap.add_argument(
+        "--via",
+        choices=("api", "claude-code"),
+        default="api",
+        help="api: call the API with an API key. claude-code: one `claude -p` call per worker, on "
+        "this machine's Claude subscription (harness/claude_code.py says what differs)",
+    )
+    ap.add_argument(
         "--spend-cap",
         type=float,
         default=None,
@@ -1003,7 +1010,19 @@ async def main(agent=None):
             label=f"cascades {args.out}",
         )
         counter.check()
-        agent = Live(args.model_id, args.max_tokens, args.concurrency, log, spend=counter)
+        if args.via == "claude-code":
+            from harness.claude_code import CascadeAgent
+
+            agent = CascadeAgent(
+                args.model_id,
+                args.max_tokens,
+                args.concurrency,
+                log,
+                spend=counter,
+                final_error=FinalApiError,
+            )
+        else:
+            agent = Live(args.model_id, args.max_tokens, args.concurrency, log, spend=counter)
     # Started only now, so that the child cannot change most of the API client's files before they
     # load.
     lab(log)

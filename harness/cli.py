@@ -30,6 +30,7 @@ import asyncio
 import functools
 import importlib
 import json
+import os
 import sys
 import time
 import traceback
@@ -165,6 +166,16 @@ def _parser(glue: Any, command: str) -> argparse.ArgumentParser:
         help=(
             "USD: stop the whole run, before the next request, once the ledger's total reaches "
             "this; required unless --model is a stand-in"
+        ),
+    )
+    p.add_argument(
+        "--via",
+        choices=("api", "claude-code"),
+        default="api",
+        help=(
+            "api: call the API with an API key. claude-code: run each seat as a Claude Code "
+            "session on this machine's Claude subscription (harness/claude_code.py says what "
+            "differs); spending is still counted at API list prices"
         ),
     )
     p.add_argument(
@@ -338,6 +349,8 @@ async def _run(
                 client.forget(name)
 
     await asyncio.gather(*(one(e) for e in episodes))
+    if hasattr(client.sdk, "aclose"):  # fork addition: ends claude_code.SessionSDK's sessions
+        await client.sdk.aclose()
     bad = {k: v for k, v in results.items() if not (v == "ok" or v.startswith("skipped"))}
     report: dict[str, Any] = {
         **(
@@ -442,4 +455,9 @@ def main(
         if name not in policies:
             raise SystemExit(f"no stand-in named {name!r}; one of: " + ", ".join(sorted(policies)))
         sdk = stand_in.StandIn(policies[name], keep_bodies=False)
+    elif args.via == "claude-code" and sdk is None:
+        from .claude_code import SessionSDK
+
+        os.makedirs(args.out, exist_ok=True)
+        sdk = SessionSDK(turn_log=os.path.join(args.out, "claude_code_turns.jsonl"))
     return asyncio.run(_run(glue, args, sdk, extra_body))

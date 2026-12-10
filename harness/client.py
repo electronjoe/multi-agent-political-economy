@@ -13,6 +13,8 @@ import random
 import time
 from typing import Any
 
+from .claude_code import CURRENT_META
+
 RETRY_STATUS = (408, 409, 429, 500, 502, 503, 504, 529)
 # The first wait before trying again; it doubles each time, to at most a minute, before a random
 # factor of 0.5 to 1.5
@@ -138,6 +140,9 @@ class Client:
         log line)."""
         for key in [k for k in self._logged if k[0] == episode]:
             del self._logged[key]
+        # Fork addition: a client that keeps something for each episode (claude_code.SessionSDK)
+        if hasattr(self.sdk, "forget"):
+            self.sdk.forget(episode)
 
     def _what_is_new(self, body: dict[str, Any], meta: dict[str, Any]) -> dict[str, Any]:
         key = (meta.get("episode"), meta.get("seat"))
@@ -182,6 +187,8 @@ class Client:
                 async with self._slots:
                     if self.spend is not None:
                         self.spend.check()
+                    # Fork addition: tells claude_code.SessionSDK which seat is asking
+                    CURRENT_META.set(meta)
                     async with self.sdk.messages.stream(**kwargs) as stream:
                         message = await stream.get_final_message()
                 reply = message.model_dump()

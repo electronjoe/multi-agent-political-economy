@@ -8,6 +8,7 @@ What the fork adds (Stage 0):
 * **A ledger report**: `python -m harness.spend_report LEDGER` gives tokens and dollars per call.
 * **Tests**: `pip install -r requirements-dev.txt && python -m pytest tests`.
 * **The Stage 0 cost probe**: `scripts/stage0_probe.sh`.
+* **A Claude Code backend** (`harness/claude_code.py`, `--via claude-code` on both `python -m harness run` and the cascade collector). It runs the calls through the signed-in `claude` program on a Claude subscription, with no API key: one `claude -p` call per cascade worker, and one long-lived session per seat elsewhere, with the world's tools offered as in-process MCP tools. It needs `pip install claude-agent-sdk`. The spend counter still prices every reply at API list prices, as a notional figure. It is not the same request as the API's: Claude Code adds about 580 tokens of its own to every prompt (about 1,220 with the cascade reply schema), turns thinking on, and cannot ask for one tool call a reply, so the adapter carries out a reply's first call and refuses the rest. The module's docstring lists every difference.
 * **Pre-registration** of later stages' metrics, arms and stop conditions: [PREREGISTRATION.md](PREREGISTRATION.md).
 
 Setup in this fork:
