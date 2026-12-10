@@ -51,6 +51,7 @@ CURRENT_META: contextvars.ContextVar[dict[str, Any]] = contextvars.ContextVar(
 )
 
 SERVER = "world"
+THINKING_OFF_BODY = '{"thinking":{"type":"disabled"},"context_management":null}'
 BUSY_TRIES = 8
 ONE_CALL = (
     "Only one tool call can be made in a reply. The first call of this reply was carried out; "
@@ -98,6 +99,7 @@ async def one_call(
     max_tokens: int | None = None,
     cwd: str | None = None,
     timeout_s: float = 300.0,
+    thinking_off: bool = False,
 ) -> dict[str, Any]:
     """One `claude -p` call: the result object Claude Code prints with --output-format json."""
     argv = [
@@ -110,6 +112,12 @@ async def one_call(
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
     if max_tokens:
         env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = str(max_tokens)
+    if thinking_off:
+        # Claude Code's own settings for this (MAX_THINKING_TOKENS=0, --thinking disabled,
+        # CLAUDE_CODE_DISABLE_THINKING) left Haiku 5.5 thinking when tested on 10 December 2026.
+        # This sets the request's field itself, and drops the context-management field that the
+        # API refuses beside it.
+        env["CLAUDE_CODE_EXTRA_BODY"] = THINKING_OFF_BODY
     proc = await asyncio.create_subprocess_exec(
         *argv,
         stdin=asyncio.subprocess.PIPE,
@@ -144,7 +152,17 @@ def _busy(got: dict[str, Any]) -> bool:
 class CascadeAgent:
     """Stands in for information_cascades.collect.Live: the same arguments and the same reply."""
 
-    def __init__(self, model_id, max_tokens, concurrency, log, spend=None, final_error=Exception):
+    def __init__(
+        self,
+        model_id,
+        max_tokens,
+        concurrency,
+        log,
+        spend=None,
+        final_error=Exception,
+        thinking_off=False,
+    ):
+        self.thinking_off = thinking_off
         self.model_id, self.max_tokens = model_id, max_tokens
         self.sem = asyncio.Semaphore(concurrency)
         self.log, self.spend, self.final_error = log, spend, final_error
@@ -165,6 +183,7 @@ class CascadeAgent:
                         schema=schema,
                         max_tokens=max_tokens or self.max_tokens,
                         cwd=self.cwd,
+                        thinking_off=self.thinking_off,
                     )
                 except CallFailed as e:
                     raise self.final_error("claude_code_" + e.why, e.detail) from None

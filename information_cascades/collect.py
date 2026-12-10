@@ -904,11 +904,12 @@ async def main(agent=None):
     )
     ap.add_argument(
         "--thinking",
-        choices=("default",),
+        choices=("default", "off"),
         required=True,
-        help="must be default, the only choice: send no thinking parameter (the API default "
-        "for the model), as in the post's runs. It is written into every record and into the "
-        "default tag",
+        help="default: send no thinking parameter (the API default for the model), as in the "
+        "post's runs; with --via claude-code, Claude Code's own default, which is thinking on. "
+        "off (fork addition, only with --via claude-code): thinking disabled in the request "
+        "(harness/claude_code.py). It is written into every record and into the default tag",
     )
     ap.add_argument("--max-tokens", type=int, default=4096)
     ap.add_argument(
@@ -952,6 +953,8 @@ async def main(agent=None):
         "share one between runs to hold them to one cap",
     )
     args = ap.parse_args()
+    if args.thinking == "off" and (args.via != "claude-code" or args.fake):
+        ap.error("--thinking off is only for --via claude-code")
     if not args.fake:
         from harness import spend as spend_mod
 
@@ -1020,6 +1023,7 @@ async def main(agent=None):
                 log,
                 spend=counter,
                 final_error=FinalApiError,
+                thinking_off=args.thinking == "off",
             )
         else:
             agent = Live(args.model_id, args.max_tokens, args.concurrency, log, spend=counter)

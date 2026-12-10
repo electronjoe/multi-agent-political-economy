@@ -14,7 +14,17 @@ Committed during Stage 0, before any paid Stage 1 run, as the plan's analysis st
 
 ## Stage 1: discernment in information cascades
 
-**Model:** Claude Haiku 5.5 (`claude-haiku-5-5`), thinking at the API default. **Cap:** $40, Sonnet confirmation included.
+**Model:** Claude Haiku 5.5 (`claude-haiku-5-5`). **Cap:** $40 at API list prices, Sonnet confirmation included.
+
+**Backend (amended 10 December 2026, before any Stage 1 run):** every call goes through Claude Code on a Claude subscription (`--via claude-code`), not the API. The request differs from the paper's: Claude Code adds about 1,220 prompt tokens of its own and carries the reply schema as a tool (`harness/claude_code.py` lists the differences). The cap counts notional spend from the ledger.
+
+**Thinking (amended 10 December 2026):** set by the calibration below, not chosen by hand. The paper's runs sent no thinking setting. Claude Code turns thinking on by default (`--thinking default`); `--thinking off` disables it in the request.
+
+**Calibration, run first:** arms 1 and 2 (`no_board`, `baseline`), runs 0 to 9, once with thinking on and once with it off: 1,200 calls. For each setting, the miss is |no-board wrong share − 37| + |shared-board wrong share − 57|, in points, on the primary metric.
+
+- The setting with the smaller miss is used for every later Stage 1 run. On a tie, thinking on, which is Claude Code's default.
+- Its 20 chains count as runs 0 to 9 of arms 1 and 2. The other setting's chains are reported and not used again.
+- If either arm of the chosen setting is more than 10 points from the paper's figure, arms 1 and 2 are extended to 40 chains in that setting before any new arm runs. Ten chains cannot place a share within 10 points, because a chain is usually all right or all wrong. If the gap is still over 10 points at 40 chains, Stage 1 stops for investigation: the backend is changing behaviour, and its arms cannot be read against the paper's.
 
 **Setup:** the paper's. 30 agents answer in turn. Each holds a private test result that is right 70% of the time, and the first four results are rigged wrong (the lab's `adverse` path). Runs 0 to 39 (seeds 20000 + run), 40 chains per arm.
 
@@ -31,7 +41,7 @@ The three wordings of arms 4 to 6 are committed to this file before the first pa
 
 **Honest chains:** arms 1, 2, 7 and the best framing arm are repeated on chains with no rigged results.
 
-**Early stopping:** run 10 chains per arm first. Drop any arm clearly worse than control, then finish the survivors to 40 chains. *Open, to be settled here before the first paid run:* which arm is "control" for this rule, and what "clearly worse" means. In the paper every board arm was worse than no board, so if "control" means no board, this rule would drop every arm after 10 chains. The shared board (`baseline`) is the likelier comparison.
+**Early stopping (settled 10 December 2026):** run runs 0 to 9 of each arm first. A new arm (4 to 8) is dropped if its primary metric on those runs is higher than the shared board's (arm 2) and the 95% bootstrap interval of the difference, paired by run with 10,000 resamples over chains, excludes zero. Arms 1 to 3 are never dropped. Survivors are finished to 40 chains. The comparison is with the shared board and not with no board: in the paper every board arm was worse than no board, so that comparison would drop every arm.
 
 **Primary metric:** the share of agents holding the wrong belief, averaged over positions 11 to 30 of each chain.
 
@@ -49,7 +59,7 @@ The three wordings of arms 4 to 6 are committed to this file before the first pa
 - Structure wins and framing does not: rules beat dispositions, as in the paper. The thesis weakens, but the fix is practical.
 - Neither beats no board: stop.
 
-**Optional arm:** Haiku 5.5 alternating with a local open-weight model. Whether it runs is still an open decision.
+**Optional arm:** Haiku 5.5 alternating with a local open-weight model. Dropped on 10 December 2026; it may be added after the main result, as a separate pre-registered addition.
 
 ## Stage 2: rule supersession benchmark
 
