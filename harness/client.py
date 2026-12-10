@@ -98,6 +98,7 @@ class Client:
         timeout_s: float = 1800.0,
         extra_body: dict[str, Any] | None = None,
         stream_retries: int = 3,
+        spend: Any = None,
     ) -> None:
         if sdk is None:
             import anthropic  # the public SDK; reads ANTHROPIC_API_KEY
@@ -108,6 +109,8 @@ class Client:
         self.extra_body = dict(extra_body or {})
         self.max_in_flight = max(1, max_in_flight)
         self.stream_retries = max(0, stream_retries)
+        # A spend.SpendCounter (fork addition): checked before each attempt, given each reply's usage
+        self.spend = spend
         self._slots: asyncio.Semaphore | None = None
         self._log_path = os.path.join(out_dir, "requests.jsonl") if out_dir else None
         # On every line, so that a replayed episode's lines can be told apart
@@ -177,6 +180,8 @@ class Client:
             }
             try:
                 async with self._slots:
+                    if self.spend is not None:
+                        self.spend.check()
                     async with self.sdk.messages.stream(**kwargs) as stream:
                         message = await stream.get_final_message()
                 reply = message.model_dump()
@@ -215,4 +220,10 @@ class Client:
                 },
             )
             self._record(row)
+            if self.spend is not None:
+                self.spend.add(
+                    kwargs.get("model", ""),
+                    usage,
+                    {k: meta.get(k) for k in ("episode", "seat")},
+                )
             return reply

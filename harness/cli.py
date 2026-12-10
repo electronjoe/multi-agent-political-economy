@@ -35,7 +35,7 @@ import time
 import traceback
 from typing import Any
 
-from . import files, look_ins, rounds, stand_in
+from . import files, look_ins, rounds, spend, stand_in
 from .client import Client, as_json
 from .seat import Seat
 from .tools import api_tools
@@ -55,6 +55,8 @@ NOT_COMPARED = (
     "stream_retries",
     "timeout_s",
     "allow_changed_settings",
+    "spend_cap",
+    "spend_ledger",
 )
 
 
@@ -155,6 +157,24 @@ def _parser(glue: Any, command: str) -> argparse.ArgumentParser:
             "ok there are kept, not played again, and plan.json is replaced"
         ),
     )
+    # Fork addition (Stage 0): every run that calls a model must name a cap
+    p.add_argument(
+        "--spend-cap",
+        type=float,
+        default=None,
+        help=(
+            "USD: stop the whole run, before the next request, once the ledger's total reaches "
+            "this; required unless --model is a stand-in"
+        ),
+    )
+    p.add_argument(
+        "--spend-ledger",
+        default=None,
+        help=(
+            "the JSON-lines file that logs tokens and dollars for every call (default "
+            "OUT/spend.jsonl); share one ledger between runs to hold them to one cap"
+        ),
+    )
     glue.add_arguments(p)
     return p
 
@@ -223,8 +243,17 @@ async def _run(
         if args.timeout_s is not None
         else getattr(args, "deadline_s", 1200.0) + 600.0
     )
+    counter = None
+    if not args.model.startswith("stand-in:"):
+        counter = spend.SpendCounter(
+            args.spend_ledger or f"{args.out}/spend.jsonl",
+            args.spend_cap,
+            label=f"{args.experiment} {args.out}",
+        )
+        counter.check()
     client = Client(
         sdk,
+        spend=counter,
         out_dir=args.out,
         max_in_flight=args.max_in_flight,
         max_retries=args.max_retries,
@@ -311,6 +340,11 @@ async def _run(
     await asyncio.gather(*(one(e) for e in episodes))
     bad = {k: v for k, v in results.items() if not (v == "ok" or v.startswith("skipped"))}
     report: dict[str, Any] = {
+        **(
+            {"spent this run (USD)": round(counter.spent, 4), "ledger total (USD)": round(counter.total, 4)}
+            if counter is not None
+            else {}
+        ),
         "episodes": len(results),
         "ok": sum(v == "ok" for v in results.values()),
         "skipped": sum(v.startswith("skipped") for v in results.values()),
@@ -394,6 +428,14 @@ def main(
     if command == "first-request":
         return _first_request(glue, args, extra_body)
     sdk = client
+    if not args.model.startswith("stand-in:"):
+        if args.spend_cap is None:
+            raise SystemExit("--spend-cap USD is required for a run that calls a model")
+        if not spend.known(args.model):
+            raise SystemExit(
+                f"no price is known for {args.model!r}, so its spending cannot be counted; "
+                "add it to PRICES in harness/spend.py (known: " + ", ".join(spend.PRICES) + ")"
+            )
     if args.model.startswith("stand-in:"):
         policies = {**stand_in.GENERIC, **getattr(glue, "STAND_INS", {})}
         name = args.model.split(":", 1)[1]

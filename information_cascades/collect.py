@@ -570,7 +570,7 @@ class Live:
 
     BUSY_TRIES = 12
 
-    def __init__(self, model_id, max_tokens, concurrency, log):
+    def __init__(self, model_id, max_tokens, concurrency, log, spend=None):
         import anthropic
         import httpx
 
@@ -590,6 +590,8 @@ class Live:
         self.sem = asyncio.Semaphore(concurrency)
         self.log = log
         self.api_retries = 0
+        # A harness.spend.SpendCounter (fork addition): checked before each call, given each usage
+        self.spend = spend
 
     def _busy(self, e):
         a = self.anthropic
@@ -623,6 +625,8 @@ class Live:
         while True:
             try:
                 async with self.sem:
+                    if self.spend is not None:
+                        self.spend.check()
                     r = await self.client.messages.create(**kwargs)
                 break
             except a.APITimeoutError as e:
@@ -650,6 +654,12 @@ class Live:
                     delay = min(delay * 1.7, 60.0)
                 else:
                     raise FinalApiError(f"api_status_{e.status_code}", str(e)[:400])
+        if self.spend is not None:
+            self.spend.add(
+                self.model_id,
+                r.usage.model_dump(),
+                {"arm": ctx["arm"], "run": ctx["run"], "position": ctx["position"]},
+            )
         text = "".join(b.text for b in r.content if b.type == "text")
         thinking = "\n".join(
             getattr(b, "thinking", "") or "" for b in r.content if b.type == "thinking"
@@ -921,7 +931,29 @@ async def main(agent=None):
         help="call no model: scripted workers believe and post their own result (FS_THEIR_CODE is "
         "still needed)",
     )
+    # Fork addition (Stage 0)
+    ap.add_argument(
+        "--spend-cap",
+        type=float,
+        default=None,
+        help="USD: stop the whole run once the ledger's total reaches this; required unless --fake",
+    )
+    ap.add_argument(
+        "--spend-ledger",
+        default=None,
+        help="JSON-lines log of tokens and dollars per call (default OUT.spend.jsonl); "
+        "share one between runs to hold them to one cap",
+    )
     args = ap.parse_args()
+    if not args.fake:
+        from harness import spend as spend_mod
+
+        if args.spend_cap is None:
+            ap.error("--spend-cap USD is required for a run that calls a model")
+        if args.model_id and not spend_mod.known(args.model_id):
+            ap.error(
+                f"no price is known for {args.model_id!r}; add it to PRICES in harness/spend.py"
+            )
     lab_package.code_dir()  # stops here if FS_THEIR_CODE does not name the pinned package
     a, b = args.runs.split("-")
     runs = list(range(int(a), int(b) + 1))
@@ -965,7 +997,13 @@ async def main(agent=None):
     if agent is None and args.fake:
         agent = Fake()
     elif agent is None:
-        agent = Live(args.model_id, args.max_tokens, args.concurrency, log)
+        counter = spend_mod.SpendCounter(
+            args.spend_ledger or args.out + ".spend.jsonl",
+            args.spend_cap,
+            label=f"cascades {args.out}",
+        )
+        counter.check()
+        agent = Live(args.model_id, args.max_tokens, args.concurrency, log, spend=counter)
     # Started only now, so that the child cannot change most of the API client's files before they
     # load.
     lab(log)

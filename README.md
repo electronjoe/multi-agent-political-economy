@@ -1,3 +1,28 @@
+# Fork: discerning-agents
+
+This is a fork of [anthropics/multi-agent-political-economy](https://github.com/anthropics/multi-agent-political-economy) at commit `29170f7` ("Initial release"), made for the staged research plan in [electronjoe/discerning-agents](https://github.com/electronjoe/discerning-agents). The upstream repository is unmaintained, so this fork is the reference for that program. The original README follows below the line, unchanged.
+
+What the fork adds (Stage 0):
+
+* **A spend counter** (`harness/spend.py`). Every run that calls a model must pass `--spend-cap USD`. Each reply's `usage` block is priced and logged to a ledger (`OUT/spend.jsonl` for the harness, `OUT.spend.jsonl` for the cascade collector, or `--spend-ledger PATH` to share one between runs). The process stops, with exit code 3, before the first request after the ledger's total reaches the cap. It stops the process instead of raising, because the experiment loops treat a failed request as a lost seat or an absence and would otherwise save half-played episodes. Calls already in flight are billed but not logged, so the cap can be passed by up to one wave of in-flight calls.
+* **A ledger report**: `python -m harness.spend_report LEDGER` gives tokens and dollars per call.
+* **Tests**: `pip install -r requirements-dev.txt && python -m pytest tests`.
+* **The Stage 0 cost probe**: `scripts/stage0_probe.sh`.
+* **Pre-registration** of later stages' metrics, arms and stop conditions: [PREREGISTRATION.md](PREREGISTRATION.md).
+
+Setup in this fork:
+
+```
+python -m venv env && . env/bin/activate
+pip install -r requirements.txt && pip install -e . && pip install -r requirements-dev.txt
+scripts/fetch_swarm_cascades.sh ../swarm-cascades     # the outside lab's package, pinned at 60f6287
+export FS_THEIR_CODE=$(realpath ../swarm-cascades/code)
+```
+
+The known box-weight bug in the rulebook experiment is left in place on purpose, so results stay comparable with the paper's.
+
+---
+
 This repository contains code for the five experiments in the accompanying blog post, and the agents' prompts for four of them. The experiments described in the post were run on Claude Haiku 5.5, Claude Sonnet 5.5, and Claude Opus 5.5.
 
 This is a research artifact; not maintained and not accepting contributions.
