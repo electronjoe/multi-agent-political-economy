@@ -87,6 +87,8 @@ Framing is judged as a family: the three tests are applied to the mean of arms 4
 
 **Stop:** no arm and no family passes. The result is published as a negative finding.
 
+**Result (11 December 2026): stop.** No arm and no family passed. Arms 7 and 8 were dropped by the early-stopping rule after 10 rigged chains (+29.0 and +30.0 points against the shared board, intervals excluding zero). The framing family was +10.0 points against no board on rigged chains (+4.6 to +15.5), −6.9 against the shared board (−15.9 to +2.0), and +22.3 against no board on honest chains (+17.2 to +27.6). The probe ledger was +15.5, −1.4 and −4.6 (−11.4 to +2.4). No Sonnet confirmation was run. The full tables are in the research repository's Stage 1 report.
+
 **Reading the result:**
 
 - Framing passes and structure (arms 7 and 9) does not: disposition matters, which supports the thesis.
