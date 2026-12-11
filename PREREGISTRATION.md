@@ -99,6 +99,21 @@ Framing is judged as a family: the three tests are applied to the mean of arms 4
 
 **Exploratory result (11 December 2026):** 39.4% wrong on rigged chains and 39.8% on honest chains, level with no board on both (−0.1 points, −6.4 to +6.7; +0.6 points, −6.2 to +8.0) and 17.0 and 29.4 points better than the shared board. It would not have passed the Go test: the first test's upper end is above 5 points, and the third needs a result below no board.
 
+### Confirmation of the combined arm (pre-registered 11 December 2026, before any of its runs)
+
+The exploratory result above is tested on seeds no arm has used.
+
+- **Arms:** `no_board`, `baseline` (shared board), `outcome_tallies` (ledger alone) and `tallies_reasons` (ledger plus arm 5's paragraph), all unchanged.
+- **Runs:** 40 to 79 (seeds 20040 to 20079), rigged and honest: 9,600 calls on Haiku 5.5, thinking on, through Claude Code. No early stopping. Records go to `confirm-rigged.jsonl` and `confirm-honest.jsonl` on Stage 1's ledger and inside its $40 cap.
+- **Metric and intervals:** as in Stage 1. Runs 0 to 39 are not pooled in.
+- **The claim under test** is that the combined arm makes the board harmless, not that it makes the board useful. It is confirmed if all three hold:
+  1. Rigged: the 95% interval of (combined minus shared board) is below zero.
+  2. Honest: the same.
+  3. On each kind of chain, the upper end of the 95% interval of (combined minus no board) is below 8.5 points. The margin is half of the shared board's harm on rigged chains in runs 0 to 39 (16.9 points), the smaller of its two harms. Stage 1's 5-point margin is also reported; with 40 chains an interval is about 6.5 points wide each way, so that margin could not be met by an arm exactly level with no board.
+- **Does the wording add to the ledger?** Reported beside the verdict and not part of it: the 95% interval of (combined minus ledger alone) on rigged chains is below zero. This is the comparison that bears on the thesis.
+- **Not confirmed:** any of the three fails. The exploratory result is then reported as not replicated.
+- **A Sonnet 5.5 run** follows only if the claim is confirmed and the cap is raised, as its own pre-registered addition.
+
 **Optional arm:** Haiku 5.5 alternating with a local open-weight model. Dropped on 10 December 2026; it may be added after the main result, as a separate pre-registered addition.
 
 ## Stage 2: rule supersession benchmark
