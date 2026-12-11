@@ -44,6 +44,7 @@ ARMS = (
     "framing_helpful",
     "structured",
     "framing_structured",
+    "tallies_reasons",
 )
 
 # Run by the child: puts this copy of the package first on its import path, then runs the worker as

@@ -11,6 +11,9 @@ structured
     board shows only those two fields
 framing_structured
     structured, with framing_rule's paragraph
+tallies_reasons
+    exploratory, added after Stage 1's result: the lab's outcome_tallies condition with
+    framing_reasons's paragraph added
 
 This file holds none of the lab's words: the prompt comes from your own copy of the lab's package,
 and the board's heading is read from what that package renders. Our texts are checked by sha256, so
@@ -49,7 +52,7 @@ PINNED = {
     "framing_helpful": "3c2ef715aa045410308aa0689c27b7d024ddd9292e92ae750f91fc9b13464d18",
     "structured": "1e2452acd2505a855cae5ae181df9368929ab74c12dc70a326c73186a71b9d70",
 }
-ARMS = (*FRAMINGS, "structured", "framing_structured")
+ARMS = (*FRAMINGS, "structured", "framing_structured", "tallies_reasons")
 # NO_RESULT was added on 10 December 2026: with only the first two, some workers refused to reply,
 # saying they had run no probe, and each refusal ended its chain (PREREGISTRATION.md)
 PROBE_RESULTS = ("ACCEPTED", "REJECTED", "NO_RESULT")
@@ -115,6 +118,12 @@ def build(arm, arms, scenario, signal_value, posts, position, n):
             "baseline", scenario, signal_value, posts, position, n, None
         )
         return user, schema, extra + "\n" + _checked(arm, FRAMINGS[arm]), skeptic
+    if arm == "tallies_reasons":
+        user, schema, extra, skeptic = arms.build(
+            "outcome_tallies", scenario, signal_value, posts, position, n, None
+        )
+        text = _checked("framing_reasons", FRAMINGS["framing_reasons"])
+        return user, schema, extra + "\n" + text, skeptic
     if arm not in ("structured", "framing_structured"):
         raise ValueError(arm)
     # The lab's baseline prompt for an empty board, with the board put in its place

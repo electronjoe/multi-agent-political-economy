@@ -95,6 +95,8 @@ Framing is judged as a family: the three tests are applied to the mean of arms 4
 - Structure passes and framing does not: rules beat dispositions, as in the paper. The thesis weakens, but the fix is practical.
 - Neither passes: stop.
 
+**Exploratory follow-up (added 11 December 2026, after the result above):** one more arm, `tallies_reasons`: the lab's `outcome_tallies` condition (arm 9) with arm 5's paragraph added to the system prompt, unchanged. It combines the two arms that each helped somewhat. It runs on runs 0 to 39, rigged and honest, on Haiku 5.5 with thinking on (2,400 calls, inside Stage 1's cap). It was chosen after seeing Stage 1's data, so it cannot change Stage 1's verdict, and whatever it shows is a hypothesis for a later pre-registered test. It is reported with the same three comparisons and with arms 5 and 9 beside it.
+
 **Optional arm:** Haiku 5.5 alternating with a local open-weight model. Dropped on 10 December 2026; it may be added after the main result, as a separate pre-registered addition.
 
 ## Stage 2: rule supersession benchmark
