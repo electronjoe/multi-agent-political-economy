@@ -135,6 +135,7 @@ Tests whether the confirmed result holds on a second model. **Stage 1's cap is r
   1. Rigged: the 95% interval of (combined minus shared board) is below zero.
   2. Honest: the same.
   The result holds on Sonnet if both pass. If the shared board is not worse than no board on Sonnet (the interval of their difference includes zero on both kinds of chain), there is no harm to remove and the run is reported as uninformative.
+- **Cost check result (11 December 2026):** 90 calls cost $2.15 notional ($0.011 a call with no board, $0.034 with the shared board, $0.027 with the combined arm), so the whole run projects to about $64.50 and would take the ledger to about $100. The rigged half projects to $32.30 and fits the $70 cap, so it runs now at the full 15 chains; test 1 can be read from it alone. The honest half waits for a decision on the cap and has not started.
 - **Harmlessness** (combined minus no board) is reported with its interval and not tested: with 15 chains the interval is too wide for the 8.5-point margin.
 
 **Optional arm:** Haiku 5.5 alternating with a local open-weight model. Dropped on 10 December 2026; it may be added after the main result, as a separate pre-registered addition.
