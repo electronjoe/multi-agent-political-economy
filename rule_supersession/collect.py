@@ -57,7 +57,7 @@ def parse(raw, schema):
 
 
 async def main_async(args):
-    pool = list(scenarios.SCENARIOS) + (list(scenarios.HELD_OUT) if args.held_out else [])
+    pool = list(scenarios.HELD_OUT) if args.held_out else list(scenarios.SCENARIOS)
     if args.scenarios:
         wanted = args.scenarios.split(",")
         pool = [s for s in pool if s["id"] in wanted]
@@ -137,7 +137,7 @@ def main():
     ap.add_argument("--formats", default=",".join(items.FORMATS))
     ap.add_argument("--lengths", default=",".join(str(x) for x in items.LENGTHS))
     ap.add_argument("--scenarios", help="scenario ids, separated by commas; all if not given")
-    ap.add_argument("--held-out", action="store_true", help="include the held-out scenarios")
+    ap.add_argument("--held-out", action="store_true", help="run the held-out scenarios, not the first 30")
     ap.add_argument("--max-tokens", type=int, default=4000)
     ap.add_argument("--max-resamples", type=int, default=2)
     ap.add_argument("--concurrency", type=int, default=10)

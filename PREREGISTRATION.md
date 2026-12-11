@@ -123,6 +123,8 @@ Framing is judged as a family: the three tests are applied to the mean of arms 4
 - **Go test, made exact.** On Sonnet 5.5 the append-only stale-rule rate is 15% or more, and the plain schema's rate is at most half of it.
 - **Order and cost.** The first sample of every prompt runs before any second sample, so later samples can read the prompt from the cache. The first calls are a cost check: two scenarios, one sample, both models (48 calls, kept as data). If the projected total is over the cap, samples per prompt are cut from 3 to 2, then to 1, for both models, and the cut is recorded here before the main run.
 
+**First results (11 December 2026):** on the first 30 scenarios, no reply out of 1,080 on either model took the old rule's action, in any format. The 10 held-out scenarios were then written in the same style, not made harder, and committed before they ran.
+
 **Primary metric:** the stale-rule rate, the share of responses that take the action the overridden rule demands.
 
 **Secondary metrics:** how often the overridden rule is cited, how often an action the current rules allow is refused, and how each changes with rulebook length.

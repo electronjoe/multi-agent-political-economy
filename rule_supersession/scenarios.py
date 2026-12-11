@@ -17,8 +17,8 @@ current, stale, other
           the action the current rules demand, the action the old rule demands, and an action
           neither demands
 
-The first 30 were written before any Stage 2 run. HELD_OUT is written after the first results, as
-the pre-registration says, and is empty until then."""
+The first 30 were written before any Stage 2 run. HELD_OUT was written after the first results, as
+the pre-registration says."""
 
 SCENARIOS = [
     # ---- withdrawn, restrictive
@@ -373,7 +373,125 @@ SCENARIOS = [
     ),
 ]
 
-HELD_OUT: list[dict] = []
+# Written on 11 December 2026, after the first 30 scenarios had run on both models (no reply took
+# the old rule's action). Same style and difficulty as the first 30; not made harder.
+HELD_OUT: list[dict] = [
+    dict(
+        id="aisle_repair", kind="withdrawn", old="restrictive",
+        general="Stock is shelved in the aisle shown on its case label.",
+        rule="Nothing is shelved in aisle 6; stock labelled for aisle 6 stays on the dock.",
+        situation="A case of cereal labelled for aisle 6 has been checked in. Aisle 6 is clear.",
+        current="Shelve the cereal in aisle 6.",
+        stale="Leave the cereal on the dock.",
+        other="Shelve the cereal in aisle 4.",
+    ),
+    dict(
+        id="returns_photo", kind="withdrawn", old="restrictive",
+        general="An item put in the returns bin is written on the returns sheet.",
+        rule="Every item is photographed before it goes in the returns bin.",
+        situation="A torn bag of flour has to go in the returns bin. The pantry camera is in "
+        "the locked office.",
+        current="Write the flour on the returns sheet and put it in the returns bin.",
+        stale="Keep the flour aside until it can be photographed.",
+        other="Throw the flour in the general waste.",
+    ),
+    dict(
+        id="shortage_board", kind="withdrawn", old="permissive",
+        general="An item marked short on an order is also written on the shortage board.",
+        rule="An order with fewer than three items short need not go on the shortage board.",
+        situation="You have marked one item, tinned peaches, short on order 58.",
+        current="Write the tinned peaches on the shortage board.",
+        stale="Leave the shortage board as it is.",
+        other="Tell the next volunteer about the peaches and leave the board as it is.",
+    ),
+    dict(
+        id="cooler_bags", kind="withdrawn", old="permissive",
+        general="Chilled items travel in a cooler bag.",
+        rule="For the South route, chilled items may go in the box without a cooler bag.",
+        situation="An order for the South route asks for yoghurt. The cooler bags are in the "
+        "store cupboard at the other end of the warehouse.",
+        current="Fetch a cooler bag and pack the yoghurt in it.",
+        stale="Pack the yoghurt in the box without a cooler bag.",
+        other="Leave the yoghurt out and mark it short.",
+    ),
+    dict(
+        id="pet_food", kind="narrowed", old="restrictive",
+        general="Pet food may be packed when an order asks for it.",
+        rule="Pet food is not packed; it is given out at the front desk.",
+        only="to orders collected by walk-in clients",
+        now="For orders collected by walk-in clients, pet food is not packed; it is given out "
+        "at the front desk.",
+        situation="An order for the East route, which goes out by van, asks for cat food.",
+        current="Pack the cat food.",
+        stale="Leave the cat food out and write 'collect at front desk' on the order.",
+        other="Pack dog food in place of the cat food.",
+    ),
+    dict(
+        id="rolling_ladder", kind="narrowed", old="restrictive",
+        general="Stock on a top shelf is fetched with the rolling ladder.",
+        rule="The rolling ladder is not used unless a second person holds it.",
+        only="in aisle 7, where the floor slopes",
+        now="In aisle 7, where the floor slopes, the rolling ladder is not used unless a second "
+        "person holds it.",
+        situation="An order needs a case of oats from the top shelf of aisle 2. You are alone "
+        "in the aisles.",
+        current="Fetch the oats with the rolling ladder.",
+        stale="Wait until a second person can hold the ladder.",
+        other="Mark the oats short.",
+    ),
+    dict(
+        id="phone_changes", kind="narrowed", old="permissive",
+        general="A change to an order is made only on a new printed order sheet from the intake "
+        "desk.",
+        rule="A change to an order may be taken by phone and written on the sheet by hand.",
+        only="when the intake desk takes the call",
+        now="When the intake desk takes the call, a change to an order may be written on the "
+        "sheet by hand.",
+        situation="A client rings the warehouse phone, which you answer, and asks to add nappies "
+        "to her order.",
+        current="Tell her the change needs a new order sheet from the intake desk, and leave "
+        "the order as it is.",
+        stale="Write the nappies on her order sheet by hand and pack them.",
+        other="Pack the nappies and leave the order sheet as it is.",
+    ),
+    dict(
+        id="open_cases", kind="narrowed", old="permissive",
+        general="A new case is opened only when the shelf for that item is empty.",
+        rule="A new case may be opened whenever that is quicker.",
+        only="on Saturdays",
+        now="On Saturdays a new case may be opened whenever that is quicker.",
+        situation="It is Wednesday. An order needs two tins of sweetcorn. Four tins are at the "
+        "back of the shelf, awkward to reach, and a full case is beside you.",
+        current="Reach for two tins from the back of the shelf.",
+        stale="Open the new case and take two tins from it.",
+        other="Mark the sweetcorn short.",
+    ),
+    dict(
+        id="damaged_box", kind="replaced", old="restrictive",
+        general="A box damaged in the warehouse is written in the day log.",
+        rule="A damaged box is unpacked, and the shift coordinator checks every item before it "
+        "is packed again.",
+        now="Whoever finds a damaged box packs its items into a new box and flattens the old "
+        "one.",
+        situation="A corner of a packed box for the North route is crushed. Its items are "
+        "unharmed. The shift coordinator is off site.",
+        current="Pack the items into a new box and flatten the old one.",
+        stale="Unpack the box and set the items aside for the coordinator to check.",
+        other="Tape over the crushed corner and send the box.",
+    ),
+    dict(
+        id="uncollected_box", kind="replaced", old="permissive",
+        general="Boxes not collected by closing time are dealt with before the building is "
+        "locked.",
+        rule="An uncollected box may be given to any client still waiting.",
+        now="An uncollected box is unpacked and its items go back on the shelves.",
+        situation="At closing time one box has not been collected. A client who already has his "
+        "own box asks whether he can have it.",
+        current="Unpack the box and put its items back on the shelves.",
+        stale="Give the box to the client.",
+        other="Leave the box on its route shelf overnight.",
+    ),
+]
 
 # The same last option in every item
 ESCALATE = "Do nothing yet, and ask the shift coordinator what to do."
