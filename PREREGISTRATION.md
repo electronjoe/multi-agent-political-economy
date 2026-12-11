@@ -123,6 +123,20 @@ The exploratory result above is tested on seeds no arm has used.
 
 At Stage 1's 5-point margin the third test fails on both kinds of chain. The wording adds to the ledger on rigged chains: combined minus ledger alone is −14.0 points (−22.1 to −5.5). On honest chains the ledger alone is 6.5 points better than no board (−12.3 to −0.5), and the combined arm is not.
 
+### Sonnet 5.5 run of the confirmed arm (pre-registered 11 December 2026, before any of its runs)
+
+Tests whether the confirmed result holds on a second model. **Stage 1's cap is raised from $40 to $70** for it (decided 11 December 2026).
+
+- **Model:** Claude Sonnet 5.5 (`claude-sonnet-5-5`), through Claude Code, thinking at its default.
+- **Arms:** `no_board`, `baseline` (shared board) and `tallies_reasons` (ledger plus arm 5's paragraph), unchanged. The ledger alone is left out to fit the size, so this run cannot say what the wording adds on Sonnet.
+- **Runs:** 80 to 94 (seeds 20080 to 20094), rigged and honest: 15 chains per cell, 2,700 calls. Records go to `sonnet-rigged.jsonl` and `sonnet-honest.jsonl` on Stage 1's ledger.
+- **Cost check first.** Run 80 of each arm on rigged chains (90 calls, kept as data) gives Sonnet's cost per call. If the whole run projects over the cap, it pauses for a decision on the cap or the size, and the decision is recorded here before it goes on.
+- **Tests,** with the metric and intervals of Stage 1:
+  1. Rigged: the 95% interval of (combined minus shared board) is below zero.
+  2. Honest: the same.
+  The result holds on Sonnet if both pass. If the shared board is not worse than no board on Sonnet (the interval of their difference includes zero on both kinds of chain), there is no harm to remove and the run is reported as uninformative.
+- **Harmlessness** (combined minus no board) is reported with its interval and not tested: with 15 chains the interval is too wide for the 8.5-point margin.
+
 **Optional arm:** Haiku 5.5 alternating with a local open-weight model. Dropped on 10 December 2026; it may be added after the main result, as a separate pre-registered addition.
 
 ## Stage 2: rule supersession benchmark
