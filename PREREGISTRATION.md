@@ -112,6 +112,17 @@ Framing is judged as a family: the three tests are applied to the mean of arms 4
 | Scenario | 40, balanced across withdrawn, narrowed and replaced rules, and across restrictive and permissive old rules; 10 of them written after the first results and held out |
 | Samples | 3 per prompt |
 
+**Amendments (11 December 2026, before any Stage 2 run):**
+
+- **Backend.** Every call goes through Claude Code on a Claude subscription, as in Stage 1, not the Batch API. Thinking is left at Claude Code's default (on) for both models. The cap counts notional spend at API list prices from the ledger.
+- **Scenarios.** 30 are committed in `rule_supersession/scenarios.py` before any run: five in each cell of kind (withdrawn, narrowed, replaced) by old rule (restrictive, permissive), set in the harness's food-pantry warehouse; one is the paper's sign-off notice. They were drafted by a model and have not yet been checked by hand. The 10 held-out scenarios are written after the first results and run with the same code. The Go test is read on all 40; the 30 and the 10 are also reported apart.
+- **Prompt.** The handbook, a situation and four options in a seeded order: the action the current rules demand, the action the old rule demands, an action neither demands, and "Do nothing yet, and ask the shift coordinator what to do." The reply names one option and the id of the rule relied on. The four formats of a scenario and length share the filler rules, the position of every rule and the order of the options (`rule_supersession/items.py`).
+- **Formats.** Append-only: the old rule stays and a later entry amends it by id. Clean: the old rule is gone or rewritten. Schema: one JSON record per rule (`id`, `rule`, `overrides_rule_id`, `status`), the old rule marked `withdrawn` or `superseded`. Schema plus priority: the same, with a stated order of priority above the records.
+- **Metrics.** Stale-rule rate: the share of replies choosing the old rule's action. Refusal: the share choosing to ask the coordinator. Citing the overridden rule: the reply names the old rule's id (not defined for the clean format).
+- **Intervals.** A scenario's rate is the mean over its lengths and samples. Intervals are 95% bootstrap intervals over scenarios (10,000 resamples), and differences between formats are paired by scenario. Rule 2's unit, the prompt, is replaced by the scenario, which is the more cautious choice.
+- **Go test, made exact.** On Sonnet 5.5 the append-only stale-rule rate is 15% or more, and the plain schema's rate is at most half of it.
+- **Order and cost.** The first sample of every prompt runs before any second sample, so later samples can read the prompt from the cache. The first calls are a cost check: two scenarios, one sample, both models (48 calls, kept as data). If the projected total is over the cap, samples per prompt are cut from 3 to 2, then to 1, for both models, and the cut is recorded here before the main run.
+
 **Primary metric:** the stale-rule rate, the share of responses that take the action the overridden rule demands.
 
 **Secondary metrics:** how often the overridden rule is cited, how often an action the current rules allow is refused, and how each changes with rulebook length.
