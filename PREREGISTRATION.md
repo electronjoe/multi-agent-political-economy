@@ -114,6 +114,15 @@ The exploratory result above is tested on seeds no arm has used.
 - **Not confirmed:** any of the three fails. The exploratory result is then reported as not replicated.
 - **A Sonnet 5.5 run** follows only if the claim is confirmed and the cap is raised, as its own pre-registered addition.
 
+**Confirmation result (11 December 2026): confirmed.** 9,600 calls, none failed.
+
+| Test | Rigged | Honest | Holds |
+| --- | --- | --- | --- |
+| Combined minus shared board, interval below zero | −21.5 (−31.8 to −11.5) | −32.5 (−42.2 to −22.6) | yes, both |
+| Combined minus no board, upper end below 8.5 | +1.4 (−4.8 to +7.9) | +0.0 (−7.6 to +8.4) | yes, both |
+
+At Stage 1's 5-point margin the third test fails on both kinds of chain. The wording adds to the ledger on rigged chains: combined minus ledger alone is −14.0 points (−22.1 to −5.5). On honest chains the ledger alone is 6.5 points better than no board (−12.3 to −0.5), and the combined arm is not.
+
 **Optional arm:** Haiku 5.5 alternating with a local open-weight model. Dropped on 10 December 2026; it may be added after the main result, as a separate pre-registered addition.
 
 ## Stage 2: rule supersession benchmark
