@@ -135,6 +135,8 @@ Framing is judged as a family: the three tests are applied to the mean of arms 4
 
 **Stop:** under 5%. The failure does not exist in single-agent form.
 
+**Result (11 December 2026): stop.** On all 40 scenarios the append-only stale-rule rate was 0.0% on Sonnet 5.5 (0 of 360 replies) and 0.6% on Haiku 5.5 (2 of 360; 95% interval 0.0 to 1.7). Across all formats, 0 of 1,440 Sonnet replies and 3 of 1,440 Haiku replies took the old rule's action, all three on one held-out scenario. Stage 3 is not funded.
+
 ## Stage 3: defeasible rulebook under change (only if Stage 2 passes)
 
 **Model:** Claude Sonnet 5.5. **Cap:** $150.
