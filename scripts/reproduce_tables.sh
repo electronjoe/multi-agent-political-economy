@@ -12,7 +12,7 @@ PY=${PYTHON:-python3}
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 S1=$DATA/stage1
-for f in honest new-arms-rigged confirm-rigged confirm-honest; do gzip -dc "$S1/$f.jsonl.gz" >"$TMP/$f.jsonl"; done
+for f in honest new-arms-rigged confirm-rigged confirm-honest sonnet-replication-honest; do gzip -dc "$S1/$f.jsonl.gz" >"$TMP/$f.jsonl"; done
 # Rigged chains, runs 0 to 39: the structured arms come from structured-rigged.jsonl, not from the
 # failed first version kept in new-arms-rigged.jsonl; the exploratory arm is added
 grep -v '"arm": "\(framing_\)\?structured"' "$TMP/new-arms-rigged.jsonl" >"$TMP/new-arms.jsonl"
@@ -29,5 +29,6 @@ m "Confirmation, rigged, runs 40 to 79" "$TMP/confirm-rigged.jsonl" $CMP
 m "Confirmation, honest, runs 40 to 79" "$TMP/confirm-honest.jsonl" $CMP
 m "Sonnet, rigged, runs 80 to 94" "$S1/sonnet-rigged.jsonl" $CMP
 m "Sonnet, honest, runs 80 to 94" "$S1/sonnet-honest.jsonl" $CMP
+m "Sonnet replication, honest, runs 95 to 124" "$TMP/sonnet-replication-honest.jsonl" $CMP
 echo; echo "##### Stage 2"
 $PY -B "$(dirname "$0")/stage2_metrics.py" "$DATA/stage2/sonnet.jsonl" "$DATA/stage2/haiku.jsonl"
