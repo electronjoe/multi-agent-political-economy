@@ -143,6 +143,27 @@ Tests whether the confirmed result holds on a second model. **Stage 1's cap is r
 - **Ledger-alone result (12 December 2026):** 900 calls, none failed. The ledger alone left 94.7% wrong on rigged chains and 49.7% on honest chains. Combined minus ledger alone is −42.0 points on rigged chains (−57.3 to −26.7) and −38.7 on honest chains (−52.3 to −25.3), so the wording adds something on both. The ledger alone is worse than no board on both (+63.7, +59.3 to +67.7; +18.7, +3.3 to +34.3) and worse than the shared board on rigged chains (+31.3, +18.0 to +46.0).
 - **Harmlessness** (combined minus no board) is reported with its interval and not tested: with 15 chains the interval is too wide for the 8.5-point margin.
 
+### Sonnet 5.5: the paragraph alone, and a replication of the honest cell (pre-registered 12 December 2026, before any of their runs)
+
+Two additions, decided after every result above had been read. They run at the same time, so each has its own spend ledger and its own cap; Stage 1's spend is the sum of its ledgers. **Stage 1's cap is raised from $125 to $300** for them (decided 12 December 2026): $118.08 already spent, $30 for the first and $150 for the second. Model and backend as in the Sonnet run above: `claude-sonnet-5-5` through Claude Code, thinking at its default.
+
+**A. The paragraph alone on Sonnet.** Tests the claim that neither part works alone, which on Sonnet has only been tested for the ledger.
+
+- **Arm:** `framing_reasons` (arm 5, the paragraph with the plain shared board and no ledger), unchanged.
+- **Runs:** 80 to 94, rigged and honest (900 calls), into `sonnet-rigged.jsonl` and `sonnet-honest.jsonl`. Ledger `spend-paragraph-alone.jsonl`, cap $30.
+- **Test,** for each kind of chain, with Stage 1's metric and intervals, paired by run: the 95% interval of (combined minus paragraph alone). The ledger adds something where that interval is below zero. If it includes zero on both kinds of chain, the claim that neither part works alone is not supported on Sonnet.
+- **Also reported, not tested:** the paragraph alone against no board, the shared board and the ledger alone.
+- This arm was added after seeing the other four arms' results on these seeds; its own results had not been seen.
+
+**B. Replication of the honest cell on fresh seeds.** The claim that the combined arm makes the board useful on honest evidence rests on 15 chains, and the ledger-alone arm there was added after the others were read.
+
+- **Arms:** `no_board`, `baseline`, `outcome_tallies`, `framing_reasons` and `tallies_reasons`, unchanged, all named here before any of them runs.
+- **Runs:** 95 to 124 (seeds 20095 to 20124, used by no earlier run), honest chains only: 30 chains per arm, 4,500 calls, into `sonnet-replication-honest.jsonl`. Ledger `spend-replication.jsonl`, cap $150.
+- **Cost check first.** Run 95 of each arm (150 calls, kept as data) gives the cost per chain. If 30 chains project over the cap, the number of runs is cut, the same for every arm, to the largest that fits, and that number is fixed before any result is read. Below 20 chains the run pauses for a decision.
+- **Primary test:** the 95% interval of (combined minus no board) is below zero. If it passes, the claim that the combined arm makes the board useful for Sonnet on honest evidence is replicated.
+- **Secondary tests,** each an interval below zero: combined minus shared board; combined minus ledger alone; combined minus paragraph alone.
+- **Also reported:** every arm against no board and against the counting benchmark for these seeds.
+
 **Optional arm:** Haiku 5.5 alternating with a local open-weight model. Dropped on 10 December 2026; it may be added after the main result, as a separate pre-registered addition.
 
 ## Stage 2: rule supersession benchmark
